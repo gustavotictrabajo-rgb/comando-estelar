@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#020206">
+    <title>Comando Estelar</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icono192.png">
+    <link rel="apple-touch-icon" href="icono192.png">
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+    <canvas id="juego"></canvas>
+
+    <div id="ui">
+        <div>
+            <div>GAL <span id="gal">1</span> | NVL <span id="nvl">1</span></div>
+            <div>PTS <span id="pts">0</span></div>
+        </div>
+        <div style="text-align: right;">
+            <div><span data-t="vidasLbl">VIDAS</span>: <span id="vidasTxt">❤️❤️</span></div>
+            <div>🪙 <span id="mon">0</span>/1000</div>
+        </div>
+    </div>
+
+    <div class="controles-ui">
+        <div style="display: flex; gap: 6px;">
+            <button id="btnImanActivo" class="btn-mini" style="display: none;" onclick="activarImanPartida()" data-t="usarIman">🧲 USAR</button>
+            <button class="btn-mini" onclick="toggleAjustes()">⚙️</button>
+        </div>
+        <div id="menuAjustes" class="menu-ajustes-desplegable">
+            <button id="btnIdiomaUI" class="btn-mini" onclick="rotarIdioma()">🇪🇸 ES</button>
+            <button id="btnPausa" class="btn-mini" onclick="togglePausa()">⏸️</button>
+            <button id="btnSonido" class="btn-mini" onclick="toggleSonido()">🔊</button>
+            <button id="btnVibracion" class="btn-mini" onclick="toggleVibracion()">📳</button>
+            <button class="btn-mini" onclick="salirDelJuego()">❌</button>
+        </div>
+    </div>
+
+    <div id="alertaJefe">⚠️ ¡ALERTA: NAVE MADRE! ⚠️</div>
+    <button id="btnDisparoMovil" class="btn-disparo-movil">🔥</button>
+
+    <!-- PANEL 1: PILOTO -->
+    <div id="perfilPanel" class="panel">
+        <div class="barra-idiomas">
+            <button class="btn-bandera" data-lang="es" onclick="cambiarIdioma('es')">🇪🇸 ES</button>
+            <button class="btn-bandera" data-lang="en" onclick="cambiarIdioma('en')">🇺🇸 EN</button>
+            <button class="btn-bandera" data-lang="pt" onclick="cambiarIdioma('pt')">🇧🇷 PT</button>
+            <button class="btn-bandera" data-lang="fr" onclick="cambiarIdioma('fr')">🇫🇷 FR</button>
+            <button class="btn-bandera" data-lang="zh" onclick="cambiarIdioma('zh')">🇨🇳 中文</button>
+        </div>
+        <h1 data-t="titulo">COMANDO ESTELAR</h1>
+        <p data-t="subtitulo">DEFENSA INTERGALÁCTICA</p>
+        <p data-t="eligeJugador">Elige piloto:</p>
+        <div class="grid-pilotos">
+            <div id="card_1" class="card-piloto activo" onclick="seleccionarAvatar(1)">
+                <canvas id="av_1" width="90" height="90"></canvas>
+                <span data-t="hombre">HOMBRE</span>
+            </div>
+            <div id="card_0" class="card-piloto" onclick="seleccionarAvatar(0)">
+                <canvas id="av_0" width="90" height="90"></canvas>
+                <span data-t="mujer">MUJER</span>
+            </div>
+        </div>
+        <input type="text" id="inputNombre" value="Cadete" maxlength="16">
+        <button class="btn-jugar" onclick="confirmarPerfil()" data-t="confirmar">CONFIRMAR Y ENTRAR 🚀</button>
+        <p style="font-size: 10px; color: #778; margin-top: 10px; margin-bottom: 0;">© 2026 Guti · Todos los derechos reservados</p>
+    </div>
+
+    <!-- PANEL 2: HANGAR COMPACTO -->
+    <div id="inicio" class="panel" style="display: none;">
+        <h1 data-t="titulo">COMANDO ESTELAR</h1>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <canvas id="avatarMini" width="44" height="44" style="border-radius: 50%; border: 2px solid #ffcc00;"></canvas>
+                <div style="text-align: left; font-size: 12px;">
+                    <div><span id="rangoPilotoUI" style="color: #ffcc00;">Cadete</span>: <b id="nombrePilotoUI">Cadete</b> <button class="btn-edit" onclick="cambiarPiloto()" data-t="cambiar">Cambiar</button></div>
+                    <div>🏆 <span data-t="record">Récord</span>: <b id="rec">0</b></div>
+                </div>
+            </div>
+            <button class="btn-shop" style="background: linear-gradient(45deg, #6a00f4, #b100e8); padding: 7px 9px;" onclick="abrirRanking()">🏆 TOP</button>
+        </div>
+
+        <p style="background: rgba(255,204,0,0.1); padding: 5px; border-radius: 8px; border: 1px solid #4a257a; margin-bottom: 6px; font-size: 12px;">
+            🎯 <b id="misionTexto">Misión: Destruye 15 naves</b> (<b id="misionProg">0/15</b>) -> <b>+100 🪙</b>
+        </p>
+
+        <div class="tienda" style="margin-bottom: 6px;">
+            <div class="item-tienda">
+                <span>🚀 <span data-t="nave">Nave</span>: <b id="nombreNave">Caza Estelar</b></span>
+                <button id="btnNave" class="btn-shop" onclick="accionNave()">FÉNIX 🪙1000</button>
+            </div>
+            <div class="item-tienda">
+                <span>⚡ <span data-t="cadencia">Cadencia Láser</span> (Nvl <b id="lvlCad">1</b>/5)</span>
+                <button id="btnCad" class="btn-shop" onclick="comprarMejora('cad')">🪙 200</button>
+            </div>
+            <div class="item-tienda">
+                <span>🧲 <span data-t="iman">Imán (Hasta perder vida)</span></span>
+                <button id="btnIman" class="btn-shop" onclick="comprarMejora('iman')">🪙 300</button>
+            </div>
+            <div class="item-tienda" style="margin-bottom: 0;">
+                <span>🛡️ <span data-t="escudo">Escudo al Despegar</span></span>
+                <button id="btnEsc" class="btn-shop" onclick="comprarMejora('esc')">🪙 300</button>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 6px;">
+            <button id="btnCofreDiario" class="btn-anuncio" style="margin-top: 0; font-size: 11px;" onclick="reclamarCofreDiario()" data-t="cofreDiario">🎁 COFRE (+200 🪙)</button>
+            <button class="btn-anuncio" style="margin-top: 0; font-size: 11px;" onclick="anuncioMonedas()" data-t="verAnuncioMon">🎬 VIDEO (+250 🪙)</button>
+        </div>
+        <button id="btnVideoArma" class="btn-anuncio" onclick="anuncioArmaInicial()" data-t="videoArma">🎬 VIDEO: ARMA TRIPLE AL DESPEGAR 🔱</button>
+        <button id="btnContinuarGuardado" class="btn-continuar" style="display: none;" onclick="continuarPartidaGuardada()">▶️ CONTINUAR GUARDADA</button>
+        <button class="btn-jugar" onclick="iniciar()" data-t="jugarNueva">🚀 JUGAR NUEVA MISIÓN</button>
+        <button class="btn-salir" onclick="salirDelJuego()">🚪 SALIR DEL JUEGO</button>
+        <p style="font-size: 10px; color: #778; margin-top: 6px; margin-bottom: 0;">© 2026 Guti · Todos los derechos reservados</p>
+    </div>
+    <!-- PANEL NUEVO: SALÓN DE LA FAMA (RANKING MUNDIAL) -->
+    <div id="rankingPanel" class="panel" style="display: none;">
+        <h1 data-t="tablaTit">🏆 TOP PILOTOS (SALÓN DE LA FAMA)</h1>
+        <div class="tienda" style="max-height: 55vh; overflow-y: auto; margin: 10px 0;">
+            <div id="listaRanking" style="font-size: 12px; color: #d0d8ff; line-height: 1.6;"></div>
+        </div>
+        <button class="btn-jugar" onclick="cerrarRanking()">⬅️ VOLVER</button>
+    </div>
+
+    <div id="nivelCompletado" class="panel" style="display: none;">
+        <h1 id="tituloNivelVencido">🎖️ ¡NIVEL 1 VENCIDO!</h1>
+        <p id="textoNivel"></p>
+        <button id="btnBonusNivel" class="btn-anuncio" onclick="reclamarBonusNivel()" data-t="bonusNivel">🎬 VER VIDEO (+1 VIDA ❤️ + ESCUDO 🛡️)</button>
+        <button class="btn-jugar" onclick="continuarSiguienteNivel()" data-t="siguienteNivel">SIGUIENTE NIVEL (+100 🪙) 🚀</button>
+    </div>
+
+    <div id="victoriaGalaxia" class="panel" style="display: none;">
+        <h1 data-t="misionCumplidaTit">🏆 ¡GALAXIA LIBERADA!</h1>
+        <p id="textoGalaxia"></p>
+        <button class="btn-jugar" onclick="viajarNuevaGalaxia()" data-t="viajarGalaxia">🚀 VIAJAR A LA NUEVA GALAXIA</button>
+    </div>
+
+    <div id="universoLiberado" class="panel" style="display: none;">
+        <h1 data-t="universoTit">👑 ¡CAMPEÓN DEL UNIVERSO! 👑</h1>
+        <canvas id="canvasResumenFinal" width="300" height="160" style="border-radius: 10px; border: 1.5px solid #ffcc00; margin-bottom: 8px;"></canvas>
+        <p id="textoUniverso"></p>
+        <button class="btn-jugar" onclick="mostrarHangar()" data-t="volverLeyenda">🏆 VOLVER AL INICIO COMO LEYENDA</button>
+    </div>
+
+    <div id="pausaPanel" class="panel" style="display: none;">
+        <h1 data-t="pausaTit">JUEGO EN PAUSA</h1>
+        <p data-t="pausaDesc">Tu progreso está guardado automáticamente.</p>
+        <button class="btn-continuar" onclick="togglePausa()" data-t="continuar">CONTINUAR</button>
+        <button class="btn-jugar" onclick="salirAlHangar()" data-t="guardarSalir">GUARDAR Y VOLVER AL INICIO</button>
+    </div>
+
+    <div id="over" class="panel" style="display: none;">
+        <h2 data-t="naveDestruida">¡NAVE DESTRUIDA!</h2>
+        <p><span data-t="puntos">Puntos</span>: <b id="fpts">0</b> | <span data-t="record">Récord</span>: <b id="frec">0</b></p>
+        <button id="btnAnuncioVida" class="btn-anuncio" onclick="verAnuncioVida()">🎬 VER VIDEO (+1 VIDA ❤️) [3/3]</button>
+        <button class="btn-continuar" onclick="abrirRanking()">🏆 VER SALÓN DE LA FAMA</button>
+        <button class="btn-jugar" onclick="volverHangar()" data-t="volverInicio">🏠 VOLVER AL INICIO</button>
+    </div>
+
+    <script src="idiomas.js"></script>
+    <script src="graficos1.js"></script>
+    <script src="graficos2.js"></script>
+    <script src="juego1.js"></script>
+    <script src="juego2.js"></script>
+    <script src="juego3.js"></script>
+    <script src="juego4.js"></script>
+    <script src="juego5.js"></script>
+    <script src="juego6.js"></script>
+
+    <script>
+        let panelPrevioRanking = 'inicio';
+        function abrirRanking() {
+            if (typeof registrarPuntajeTabla === 'function' && estado === 'gameover') registrarPuntajeTabla(pts);
+            if (typeof renderizarTablaRanking === 'function') renderizarTablaRanking();
+            panelPrevioRanking = (document.getElementById('over').style.display === 'block') ? 'over' : 'inicio';
+            document.getElementById(panelPrevioRanking).style.display = 'none';
+            document.getElementById('rankingPanel').style.display = 'block';
+        }
+        function cerrarRanking() {
+            document.getElementById('rankingPanel').style.display = 'none';
+            document.getElementById(panelPrevioRanking).style.display = 'block';
+        }
+        function toggleAjustes() {
+            const menu = document.getElementById('menuAjustes');
+            menu.style.display = (menu.style.display === 'flex') ? 'none' : 'flex';
+        }
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js');
+        }
+    </script>
+</body>
+</html>
