@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.comando_estelar_guti.twa",
+        "sha256_cert_fingerprints": ["04:3F:C1:79:F1:DD:F6:A5:11:83:9A:9B:6A:79:54:0C:FD:4F:1C:94:A1:04:F2:05:70:66:A4:15:BD:C5:02:C6"]
+      }
+    }]
